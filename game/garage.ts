@@ -1,0 +1,69 @@
+import Phaser from "phaser";
+import { bindControls, createPlayer, handleJump, movePlayer } from "./player";
+import { updatePlayerAnimation } from "./animation";
+import { buildLevel, canLand } from "./level";
+import { LEVEL_HEIGHT, LEVEL_WIDTH } from "./layout";
+
+const CAMERA_SMOOTHING = 0.12;
+const LOOK_AHEAD = 170;
+
+export class Garage extends Phaser.Scene {
+  private player!: Phaser.Physics.Arcade.Sprite;
+  private keys!: ReturnType<typeof bindControls>;
+  private collected = 0;
+  private totalGears = 0;
+
+  preload() {
+    this.load.image("shop", "shop.png");
+    this.load.spritesheet("hero", "tom.png", {
+      frameWidth: 512,
+      frameHeight: 512,
+    });
+  }
+
+  create() {
+    this.physics.world.setBounds(0, 0, LEVEL_WIDTH, LEVEL_HEIGHT);
+    const { floors, gears } = buildLevel(this);
+    this.player = createPlayer(this);
+    this.keys = bindControls(this.input.keyboard!);
+
+    this.physics.add.collider(this.player, floors, undefined, (_, floor) => {
+      const platform = floor as Phaser.GameObjects.Rectangle;
+      return canLand(this.player, platform.y);
+    });
+
+    this.collected = 0;
+    this.totalGears = gears.getLength();
+    this.updateScore();
+    this.physics.add.overlap(this.player, gears, (_, gear) => {
+      this.tweens.killTweensOf(gear);
+      gear.destroy();
+      this.collected++;
+      this.updateScore();
+    });
+
+    const camera = this.cameras.main;
+    camera.setBounds(0, 0, LEVEL_WIDTH, LEVEL_HEIGHT);
+    camera.startFollow(this.player, true, CAMERA_SMOOTHING, 1, -LOOK_AHEAD, 0);
+  }
+
+  update(timeMs: number) {
+    if (Phaser.Input.Keyboard.JustDown(this.keys.R)) {
+      this.scene.restart();
+      return;
+    }
+    movePlayer(this.player, this.keys);
+    handleJump(this.player, this.keys);
+    updatePlayerAnimation(this.player, timeMs);
+  }
+
+  private updateScore() {
+    const score = document.querySelector("#score")!;
+    const progress = this.collected + " / " + this.totalGears;
+    if (this.collected === this.totalGears) {
+      score.textContent = progress + "  •  ALL GEARS FOUND";
+    } else {
+      score.textContent = "GEARS " + progress;
+    }
+  }
+}
