@@ -65,3 +65,34 @@ export const bonusMemory: Memory = {
     "A little later, I was back at Flatiron helping students through the same material. I started as a technical coach and became a software engineering instructor.",
   ],
 };
+
+export const careerStories = [
+  {
+    x: 245, title: "Office hours", setting: "2020 · Flatiron School",
+    pages: [
+      "I took Phase 1 twice. When I came back to Flatiron as a technical coach, I knew how it felt to be stuck on a lab.",
+      "One of my favorite places to start was a simple question. What did you expect this line to do?",
+    ],
+  },
+  {
+    x: 720, title: "The chalkboard", setting: "2020–2023 · Software engineering instructor",
+    pages: [
+      "As an instructor, I taught students how to build full-stack apps with JavaScript, React, Ruby on Rails and Python.",
+      "You can follow a request all the way from a button in the browser to a row in a database. That’s a pretty fun trip to draw on a chalkboard.",
+    ],
+  },
+  {
+    x: 1270, title: "The headset", setting: "July 2024 · Finalsite",
+    pages: [
+      "I joined Finalsite on the CMS support team. When the Enrollment team needed help during their busy season, I cross-trained.",
+      "I’ve spent most of my time there since, working with schools on everything from applications to enrollment contracts.",
+    ],
+  },
+  {
+    x: 1790, title: "First pull request", setting: "Finalsite · Enrollment",
+    pages: [
+      "I wanted to see how the software I supported worked under the hood. I got the development environment running in my spare time and picked up a ticket.",
+      "My first contribution made signature fields read-only while impersonating a user.",
+    ],
+  },
+];
