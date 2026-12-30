@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { createStoryInteractions } from "./dialogue";
 import { bindControls, createJumpState, createPlayer, handleJump, movePlayer } from "./player";
 import { registerIdleAnimation, registerRunAnimation, updatePlayerAnimation } from "./animation";
 import { buildLevel, canLand } from "./level";
@@ -8,6 +9,7 @@ const CAMERA_SMOOTHING = 0.12;
 const LOOK_AHEAD = 170;
 
 export class Garage extends Phaser.Scene {
+  private stories!: ReturnType<typeof createStoryInteractions>;
   private player!: Phaser.Physics.Arcade.Sprite;
   private keys!: ReturnType<typeof bindControls>;
   private collected = 0;
@@ -47,6 +49,7 @@ export class Garage extends Phaser.Scene {
     this.player = createPlayer(this);
     this.jump = createJumpState();
     this.keys = bindControls(this.input.keyboard!);
+    this.stories = createStoryInteractions(this);
 
     this.physics.add.collider(this.player, floors, undefined, (_, floor) => {
       const platform = floor as Phaser.GameObjects.Rectangle;
@@ -69,6 +72,7 @@ export class Garage extends Phaser.Scene {
   }
 
   update(timeMs: number) {
+    this.stories.update(this.player, this.collected === this.totalGears);
     if (Phaser.Input.Keyboard.JustDown(this.keys.R)) {
       this.scene.restart();
       return;
