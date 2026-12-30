@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { bindControls, createPlayer, handleJump, movePlayer } from "./player";
+import { bindControls, createJumpState, createPlayer, handleJump, movePlayer } from "./player";
 import { updatePlayerAnimation } from "./animation";
 import { buildLevel, canLand } from "./level";
 import { LEVEL_HEIGHT, LEVEL_WIDTH } from "./layout";
@@ -11,6 +11,7 @@ export class Garage extends Phaser.Scene {
   private player!: Phaser.Physics.Arcade.Sprite;
   private keys!: ReturnType<typeof bindControls>;
   private collected = 0;
+  private jump = createJumpState();
   private totalGears = 0;
 
   preload() {
@@ -25,6 +26,7 @@ export class Garage extends Phaser.Scene {
     this.physics.world.setBounds(0, 0, LEVEL_WIDTH, LEVEL_HEIGHT);
     const { floors, gears } = buildLevel(this);
     this.player = createPlayer(this);
+    this.jump = createJumpState();
     this.keys = bindControls(this.input.keyboard!);
 
     this.physics.add.collider(this.player, floors, undefined, (_, floor) => {
@@ -53,7 +55,7 @@ export class Garage extends Phaser.Scene {
       return;
     }
     movePlayer(this.player, this.keys);
-    handleJump(this.player, this.keys);
+    handleJump(this.player, this.keys, this.jump, timeMs);
     updatePlayerAnimation(this.player, timeMs);
   }
 

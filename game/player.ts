@@ -4,6 +4,9 @@ const MAX_RUN_SPEED = 310; // Pixels per second
 const ACCELERATION = 1800; // Pixels per second squared
 const DECELERATION = 2200; // Pixels per second squared
 const JUMP_SPEED = 680;
+const SHORT_HOP_SPEED = 360;
+const COYOTE_TIME_MS = 100;
+const JUMP_BUFFER_MS = 120;
 const SPAWN = { x: 96, y: 424 };
 
 export function createPlayer(scene: Phaser.Scene) {
@@ -47,13 +50,42 @@ export function movePlayer(player: Player, keys: Controls) {
   }
 }
 
-export function handleJump(player: Player, keys: Controls) {
-  const jumpKeys = [keys.SPACE, keys.W, keys.UP];
-  const jumpPressed = jumpKeys.some((key) =>
-    Phaser.Input.Keyboard.JustDown(key),
-  );
-  if (jumpPressed && player.body!.blocked.down) {
-    // Phaser's vertical axis increases downward.
+export function createJumpState() {
+  return {
+    lastGroundedMs: -Infinity,
+    lastPressMs: -Infinity,
+    wasHeld: false,
+  };
+}
+
+export function handleJump(
+  player: Player,
+  keys: Controls,
+  jump: ReturnType<typeof createJumpState>,
+  timeMs: number,
+) {
+  const body = player.body!;
+  const held = keys.SPACE.isDown || keys.W.isDown || keys.UP.isDown;
+  if (held && !jump.wasHeld) {
+    jump.lastPressMs = timeMs;
+  }
+  jump.wasHeld = held;
+
+  if (body.blocked.down && body.velocity.y >= 0) {
+    jump.lastGroundedMs = timeMs;
+  }
+
+  const pressedRecently = timeMs - jump.lastPressMs <= JUMP_BUFFER_MS;
+  const groundedRecently = timeMs - jump.lastGroundedMs <= COYOTE_TIME_MS;
+  if (pressedRecently && groundedRecently) {
     player.setVelocityY(-JUMP_SPEED);
+    // Consume both windows so a second tap can't trigger a midair jump.
+    jump.lastPressMs = -Infinity;
+    jump.lastGroundedMs = -Infinity;
+  }
+
+  // Upward velocity is negative. Releasing early limits the remaining climb.
+  if (!held && body.velocity.y < -SHORT_HOP_SPEED) {
+    player.setVelocityY(-SHORT_HOP_SPEED);
   }
 }
