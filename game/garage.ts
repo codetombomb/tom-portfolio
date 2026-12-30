@@ -17,6 +17,10 @@ export class Garage extends Phaser.Scene {
   preload() {
     this.load.image("shop", "shop.png");
     this.load.image("run", "run.png");
+    this.load.spritesheet("jump", "jump.png", {
+      frameWidth: 512,
+      frameHeight: 512,
+    });
     this.load.spritesheet("idle", "idle.png", {
       frameWidth: 512,
       frameHeight: 512,
@@ -32,6 +36,13 @@ export class Garage extends Phaser.Scene {
     const { floors, gears } = buildLevel(this);
     registerIdleAnimation(this);
     registerRunAnimation(this);
+    if (!this.anims.exists("land")) {
+      this.anims.create({
+        key: "land",
+        frames: this.anims.generateFrameNumbers("jump", { start: 4, end: 5 }),
+        frameRate: 16,
+      });
+    }
     this.player = createPlayer(this);
     this.jump = createJumpState();
     this.keys = bindControls(this.input.keyboard!);

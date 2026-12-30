@@ -4,7 +4,16 @@ const IDLE_ANIMATION = "idle-breathing";
 const IDLE_FRAME_MS = 100;
 const RUN_ANIMATION = "running";
 const PIXELS_PER_STRIDE = 160;
-const JUMP_FRAME = 4;
+const TAKEOFF_SPEED = 560;
+const APEX_SPEED = 110;
+
+function jumpFrame(verticalSpeed: number) {
+  // Upward velocity is negative and approaches zero at the apex.
+  if (verticalSpeed < -TAKEOFF_SPEED) return 0;
+  if (verticalSpeed < -APEX_SPEED) return 1;
+  if (verticalSpeed <= APEX_SPEED) return 2;
+  return 3;
+}
 
 export function registerRunAnimation(scene: Phaser.Scene) {
   if (scene.anims.exists(RUN_ANIMATION)) return;
@@ -66,11 +75,21 @@ export function updatePlayerAnimation(
   const body = player.body!;
   if (!body.blocked.down || body.velocity.y < 0) {
     if (player.anims.isPlaying) player.stop();
-    player.setTexture("hero", JUMP_FRAME);
+    player.setTexture("jump", jumpFrame(body.velocity.y));
     return;
   }
 
   const speed = Math.abs(body.velocity.x);
+  if (player.texture.key === "jump" && Number(player.frame.name) < 4) {
+    player.anims.timeScale = 1;
+    player.play("land");
+    return;
+  }
+
+  if (player.anims.isPlaying && player.anims.currentAnim?.key === "land") {
+    return;
+  }
+
   if (speed === 0) {
     player.anims.timeScale = 1;
     player.play(IDLE_ANIMATION, true);
