@@ -1,6 +1,4 @@
-import { createLaptop } from "./laptop";
 import Phaser from "phaser";
-import { createStoryInteractions } from "./dialogue";
 import { bindControls, createJumpState, createPlayer, handleJump, movePlayer } from "./player";
 import { registerIdleAnimation, registerRunAnimation, updatePlayerAnimation } from "./animation";
 import { buildLevel, canLand } from "./level";
@@ -10,9 +8,6 @@ const CAMERA_SMOOTHING = 0.12;
 const LOOK_AHEAD = 170;
 
 export class Garage extends Phaser.Scene {
-  private leaving = false;
-  private laptop!: ReturnType<typeof createLaptop>;
-  private stories!: ReturnType<typeof createStoryInteractions>;
   private player!: Phaser.Physics.Arcade.Sprite;
   private keys!: ReturnType<typeof bindControls>;
   private collected = 0;
@@ -21,7 +16,6 @@ export class Garage extends Phaser.Scene {
 
   preload() {
     this.load.image("shop", "shop.png");
-    this.load.image("garage", "garage.png");
     this.load.image("run", "run.png");
     this.load.spritesheet("jump", "jump.png", {
       frameWidth: 512,
@@ -49,16 +43,9 @@ export class Garage extends Phaser.Scene {
         frameRate: 16,
       });
     }
-    this.leaving = false;
-    this.laptop = createLaptop(this);
     this.player = createPlayer(this);
     this.jump = createJumpState();
     this.keys = bindControls(this.input.keyboard!);
-    this.stories = createStoryInteractions(this, () => {
-      this.leaving = true;
-      this.stories.disable();
-      this.laptop.pullIn(this.player);
-    });
 
     this.physics.add.collider(this.player, floors, undefined, (_, floor) => {
       const platform = floor as Phaser.GameObjects.Rectangle;
@@ -85,9 +72,6 @@ export class Garage extends Phaser.Scene {
       this.scene.restart();
       return;
     }
-    if (this.leaving) return;
-    this.laptop.updateGlow(this.player.x);
-    this.stories.update(this.player, this.collected === this.totalGears);
     movePlayer(this.player, this.keys);
     handleJump(this.player, this.keys, this.jump, timeMs);
     updatePlayerAnimation(this.player);

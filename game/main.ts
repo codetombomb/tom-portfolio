@@ -4,8 +4,7 @@ import { LEVEL_HEIGHT } from "./layout";
 
 const title = document.querySelector("#title") as HTMLElement;
 const level = document.querySelector("main")!;
-const resume = document.querySelector<HTMLDialogElement>('dialog[aria-labelledby="name"]')!;
-const memory = document.querySelector<HTMLDialogElement>("#memory")!;
+const resume = document.querySelector("dialog")!;
 const startButton = document.querySelector<HTMLButtonElement>("#start")!;
 const resumeButton = document.querySelector<HTMLButtonElement>("#resume")!;
 let selectedButton = startButton;
@@ -40,7 +39,7 @@ function selectButton(button: HTMLButtonElement) {
 }
 
 function handleMenuKey(event: KeyboardEvent) {
-  if (resume.open || memory.open || event.repeat) return;
+  if (resume.open || event.repeat) return;
   if (title.hidden) {
     if (event.key === "Escape") returnToTitle();
     return;
