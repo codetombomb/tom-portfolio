@@ -1,6 +1,6 @@
 import Phaser from "phaser";
 import { bindControls, createJumpState, createPlayer, handleJump, movePlayer } from "./player";
-import { updatePlayerAnimation } from "./animation";
+import { registerIdleAnimation, registerRunAnimation, updatePlayerAnimation } from "./animation";
 import { buildLevel, canLand } from "./level";
 import { LEVEL_HEIGHT, LEVEL_WIDTH } from "./layout";
 
@@ -16,6 +16,11 @@ export class Garage extends Phaser.Scene {
 
   preload() {
     this.load.image("shop", "shop.png");
+    this.load.image("run", "run.png");
+    this.load.spritesheet("idle", "idle.png", {
+      frameWidth: 512,
+      frameHeight: 512,
+    });
     this.load.spritesheet("hero", "tom.png", {
       frameWidth: 512,
       frameHeight: 512,
@@ -25,6 +30,8 @@ export class Garage extends Phaser.Scene {
   create() {
     this.physics.world.setBounds(0, 0, LEVEL_WIDTH, LEVEL_HEIGHT);
     const { floors, gears } = buildLevel(this);
+    registerIdleAnimation(this);
+    registerRunAnimation(this);
     this.player = createPlayer(this);
     this.jump = createJumpState();
     this.keys = bindControls(this.input.keyboard!);
@@ -56,7 +63,7 @@ export class Garage extends Phaser.Scene {
     }
     movePlayer(this.player, this.keys);
     handleJump(this.player, this.keys, this.jump, timeMs);
-    updatePlayerAnimation(this.player, timeMs);
+    updatePlayerAnimation(this.player);
   }
 
   private updateScore() {
