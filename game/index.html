@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Tom Tobar • Garage Shift</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #0c0915;
+      color: #fff5de;
+      font: bold 14px monospace;
+      display: grid;
+      place-content: center;
+      min-height: 100dvh;
+    }
+    main {
+      width: min(96vw, 1200px, 153vh);
+    }
+    header,
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      letter-spacing: 1px;
+      padding: 16px 0;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    b {
+      color: #bcff66;
+    }
+    span {
+      color: #c2b7da;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      outline: 2px solid #47385e;
+    }
+    footer {
+      font-size: 12px;
+    }</style
+  ><link rel="stylesheet" href="./title.css" />
+  <section id="title" aria-label="Garage Shift by Tom Tobar">
+    <img src="title.png" alt="Tom Tobar — Garage Shift" />
+    <div class="subtitle">From Wrenches to Websites</div>
+    <button id="start" aria-label="Press Start"></button>
+    <button id="resume" aria-label="View résumé"></button>
+  </section>
+  <dialog aria-labelledby="name">
+    <form method="dialog"><button>← Back</button></form>
+    <h1 id="name">Tom Tobar</h1>
+    <p>JavaScript · React · Ruby on Rails · Python · SQL</p>
+    <h2>Finalsite · 2024–present</h2>
+    <p>
+      Support Specialist. I troubleshoot enrollment workflows for schools and
+      contributed a change to make signature fields read-only during
+      impersonation.
+    </p>
+    <h2>Flatiron School · 2020–2023</h2>
+    <p>
+      Technical Coach and Software Engineering Instructor. I taught students to
+      build full-stack applications with React, Rails and Flask.
+    </p>
+    <h2>Motorcycle service · 2009–2019</h2>
+    <p>
+      I worked as a motorcycle mechanic and service advisor before studying
+      software engineering at Flatiron School.
+    </p>
+    <a href="https://github.com/codetombomb" target="_blank" rel="noopener"
+      >GitHub ↗</a
+    >
+  </dialog>
+  <main hidden>
+    <header>
+      <strong>TOM TOBAR <b>//</b> GARAGE SHIFT</strong
+      ><span>01 &nbsp; MOTORCYCLE MECHANIC</span>
+    </header>
+    <div id="game"></div>
+    <footer>
+      <span
+        >← → / A D &nbsp; MOVE　 SPACE / W &nbsp; JUMP　 R RESET · ESC
+        MENU</span
+      ><b id="score">GEARS 0 / 5</b>
+    </footer>
+  </main>
+  <script type="module" src="./main.ts"></script>
+</html>
