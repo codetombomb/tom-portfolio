@@ -16,7 +16,7 @@ export function drawGarage(scene: Phaser.Scene) {
   backdrop.setScrollFactor(backgroundTravel / cameraTravel, 1);
   addAmbience(scene, backdrop);
 
-  drawSign(scene, 34, 105, "TOM’S GARAGE", "2009 – 2019     >>>");
+  drawSign(scene, 34, 105, "TOM’S GARAGE", "2007 – 2019     >>>");
   drawSign(scene, 2260, 105, "DEC 2019", "I left the shop to\nlearn to code.");
 }
 
