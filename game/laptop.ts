@@ -1,3 +1,4 @@
+import { startFlight } from "./flight";
 import Phaser from "phaser";
 import { FLOOR_Y, LEVEL_WIDTH } from "./layout";
 
@@ -64,21 +65,8 @@ function glitchScreen(scene: Phaser.Scene) {
 }
 
 function showCyberspace(scene: Phaser.Scene) {
-  const grid = scene.add.graphics().setDepth(30).setScrollFactor(0);
-  grid.fillStyle(0x09071e).fillRect(0, 0, 960, 540);
-  grid.lineStyle(2, 0x893bff, 0.65);
-  for (let x = -960; x <= 1920; x += 96) {
-    grid.lineBetween(480, 280, x, 540);
-  }
-  for (let distance = 8; distance < 260; distance *= 1.45) {
-    grid.lineBetween(0, 280 + distance, 960, 280 + distance);
-  }
-  function label(y: number, text: string, size: number, color: string) {
-    scene.add.text(480, y, text, {
-      fontFamily: "monospace", fontSize: size + "px", fontStyle: "bold", color,
-    }).setOrigin(0.5).setScrollFactor(0).setDepth(31);
-  }
-  label(126, "> LEVEL 02  /  PREVIEW", 20, "#65ffce");
-  label(185, "CYBERSPACE", 68, "#f7efff");
-  label(242, "R · Replay garage     ESC · Title", 18, "#ceafff");
+  scene.scene.pause();
+  const stop = startFlight();
+  scene.events.once("shutdown", stop);
+  scene.events.once("destroy", stop);
 }
