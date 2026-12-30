@@ -16,6 +16,7 @@ export class Garage extends Phaser.Scene {
 
   preload() {
     this.load.image("shop", "shop.png");
+    this.load.image("garage", "garage.png");
     this.load.image("run", "run.png");
     this.load.spritesheet("jump", "jump.png", {
       frameWidth: 512,
