@@ -66,7 +66,7 @@ function glitchScreen(scene: Phaser.Scene) {
 
 function showCyberspace(scene: Phaser.Scene) {
   scene.scene.pause();
-  const stop = startFlight();
+  const stop = startFlight(() => scene.scene.start("Career"));
   scene.events.once("shutdown", stop);
   scene.events.once("destroy", stop);
 }

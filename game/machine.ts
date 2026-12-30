@@ -3,7 +3,14 @@ type Brush = CanvasRenderingContext2D;
 const cyan = "#26edff",
   pink = "#ff35ea",
   lime = "#adff17";
-const focal = 425;
+const horizon = 210;
+function lens(s: Flight) {
+  return reduced ? 530 : 530 - 75 * s.thrust;
+}
+
+function bank(s: Flight) {
+  return reduced ? 0 : s.vx * 0.006;
+}
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // The camera follows eight units behind the pilot. Both renderers share this projection.
@@ -22,11 +29,12 @@ export async function createGPU(canvas: HTMLCanvasElement) {
   renderer.setClearColor(0, 0);
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(
-    (2 * Math.atan(270 / focal) * 180) / Math.PI,
+    (2 * Math.atan(270 / 530) * 180) / Math.PI,
     16 / 9,
     0.1,
     220,
   );
+  camera.setViewOffset(960, 540, 0, 270 - horizon, 960, 540);
   const material = new T.MeshBasicNodeMaterial();
   const pulse = uv()
     .x.mul(62.832)
@@ -34,9 +42,15 @@ export async function createGPU(canvas: HTMLCanvasElement) {
     .sin()
     .mul(0.5)
     .add(0.5);
-  material.colorNode = mix(color(0xb900f7), color(0xff80ed), pulse);
+  const cells = uv().mul(180).floor();
+  const sparkle = cells.x.mul(13).add(cells.y.mul(73)).sin().mul(315.7).fract();
+  const neon = mix(color(0xa200da), color(0xff3de4), pulse);
+  material.colorNode = mix(neon, color(0xffefff), sparkle.pow(7));
+  material.transparent = true;
+  material.opacity = 0.85;
+  material.depthWrite = false;
   material.fog = false;
-  const geometry = new T.TorusGeometry(4, 0.32, 6, 10);
+  const geometry = new T.TorusGeometry(4, 0.48, 6, 10);
   const edges = new T.EdgesGeometry(geometry, 12);
   const wire = new T.LineBasicMaterial({ color: 0xffdeff });
   // Merge the skyline into one wireframe draw call.
@@ -75,6 +89,9 @@ export async function createGPU(canvas: HTMLCanvasElement) {
   });
   return {
     render(s: Flight) {
+      camera.zoom = lens(s) / 530;
+      camera.rotation.z = bank(s);
+      camera.updateProjectionMatrix();
       camera.position.set(s.x, s.y, 8 - s.z);
       hoops.forEach((h, i) => (h.visible = gates[i].z - s.z < 195));
       renderer.render(scene, camera);
@@ -110,7 +127,7 @@ function text(
 
 const towers = Array.from({ length: 230 }, (_, i) => ({
   x: (i % 2 ? 1 : -1) * (14 + ((i * 37) % 71)),
-  height: 4 + ((i * i * 7 + i * 11) % 29),
+  height: 5 + ((i * 43 + i * i * 7) % 17),
   z: i * 0.85,
   width: 2 + (i % 5),
 }));
@@ -121,22 +138,22 @@ const streaks = Array.from({ length: 150 }, (_, i) => ({
 }));
 
 function drawCity(c: Brush, s: Flight) {
-  const sky = c.createRadialGradient(480, 266, 0, 480, 266, 510);
+  const sky = c.createRadialGradient(480, horizon, 0, 480, horizon, 510);
   sky.addColorStop(0, "#ff90ff");
   sky.addColorStop(0.035, "#ab20d9");
   sky.addColorStop(0.18, "#362078");
   sky.addColorStop(0.57, "#090c30");
   sky.addColorStop(1, "#010317");
   c.fillStyle = sky;
-  c.fillRect(0, 0, 960, 540);
+  c.fillRect(-80, -80, 1120, 700);
   const offset = (s.z - 8 + 195.5) % 195.5;
   for (let i = 229; i >= 0; i--) {
     const t = towers[(i + Math.ceil(offset / 0.85)) % 230];
     const z = (t.z - offset + 195.5) % 195.5;
     if (z < 3) continue;
-    const k = focal / z;
+    const k = lens(s) / z;
     const x = 480 + (t.x - s.x) * k;
-    const y = 270 + (s.y + 20 - t.height) * k;
+    const y = horizon + (s.y + 20 - t.height) * k;
     const w = t.width * k;
     if (x + w < 0 || x - w > 960 || y > 540) continue;
     c.globalAlpha = Math.min(1, 1.3 - z / 170);
@@ -161,14 +178,14 @@ function drawCity(c: Brush, s: Flight) {
   }
   c.globalAlpha = 1;
   for (const p of streaks) {
-    const k = focal / (2 + ((p.z - s.z + 520) % 52));
+    const k = lens(s) / (2 + ((p.z - s.z + 520) % 52));
     const x = p.x * k,
       y = p.y * k;
     const length = s.fast && !reduced ? 1.44 : 1.13;
     c.strokeStyle = p.x > 0 && p.y > 0 ? "#ff34f99a" : "#32caff77";
     c.beginPath();
-    c.moveTo(480 + x, 270 + y);
-    c.lineTo(480 + x * length, 270 + y * length);
+    c.moveTo(480 + x, horizon + y);
+    c.lineTo(480 + x * length, horizon + y * length);
     c.stroke();
   }
 }
@@ -178,9 +195,9 @@ function drawGates(c: Brush, s: Flight, gpu: boolean) {
     const g = gates[i];
     const depth = g.z - s.z + 8;
     if (depth < 2 || depth > 203) continue;
-    const k = focal / depth;
+    const k = lens(s) / depth;
     c.save();
-    c.translate(480 + (g.x - s.x) * k, 270 - (g.y - s.y) * k);
+    c.translate(480 + (g.x - s.x) * k, horizon - (g.y - s.y) * k);
     c.beginPath();
     for (let j = 0; j < 10; j++) {
       const angle = (j * Math.PI) / 5;
@@ -189,89 +206,87 @@ function drawGates(c: Brush, s: Flight, gpu: boolean) {
     c.closePath();
     c.shadowBlur = Math.min(26, k * 1.4);
     c.shadowColor = pink;
-    c.lineWidth = k * 0.76;
+    c.lineWidth = k * 1.12;
     c.strokeStyle = "#f300ff99";
     c.stroke();
     if (!gpu) {
       c.strokeStyle = "#ff69f8";
-      c.lineWidth = k * 0.5;
+      c.lineWidth = k * 0.85;
       c.stroke();
       c.lineWidth = k * 0.07;
       c.strokeStyle = "#fff3ff";
       c.stroke();
     }
-    if (g.token && i === s.next) {
-      c.shadowColor = "#ffb000";
-      c.fillStyle = "#ffcd22";
-      c.fillRect(-k, -k, 2 * k, 2 * k);
-      c.strokeStyle = "#fffac0";
-      c.lineWidth = k * 0.12;
-      c.strokeRect(-k, -k, 2 * k, 2 * k);
-      text(c, 0, k * 0.24, g.token, k * 0.8, "#38173b");
-    }
     c.restore();
   }
 }
 
-// Pixel pilot seen from behind. The boots and arms bank independently of the camera.
-function pilot(c: Brush, s: Flight, t: number) {
+// Draw the active pickup above distant rings so its lettering stays readable.
+function drawToken(c: Brush, s: Flight) {
+  const gate = gates[s.next];
+  if (!gate?.token) return;
+  const k = lens(s) / (gate.z - s.z + 8);
   c.save();
-  c.translate(480, 356 + (reduced ? 0 : Math.sin(t * 4) * 3));
-  c.rotate(reduced ? 0 : s.vx * 0.024);
-  c.scale(4, 4);
-  const block = (x: number, y: number, w: number, h: number, ink: string) => {
-    c.fillStyle = ink;
-    c.fillRect(x, y, w, h);
-  };
-  const black = "#100b21",
-    violet = "#39254e",
-    skin = "#f89963";
-  for (const sign of [-1, 1]) {
-    c.save();
-    c.scale(sign, 1);
-    c.translate(4, 7);
-    c.rotate(-0.26 + sign * s.vy * 0.012);
-    block(-1, 0, 9, 21, cyan);
-    block(-1, 0, 8, 19, black);
-    for (let j = 0; j < 4; j++) {
-      block(0, j * 4, 5, 2, violet);
-      block(1, j * 4, 3, 1, "#75508a");
-    }
-    block(-2, 13, 10, 10, black);
-    block(-1, 14, 8, 7, violet);
-    block(0, 15, 6, 5, black);
-    block(-1, 12, 6, 1, "#fff4ff");
-    c.shadowColor = pink;
-    c.shadowBlur = 16;
-    block(0, 18, 5, s.fast ? 36 : 19, pink);
-    block(1, 18, 2, s.fast ? 26 : 11, "#fff1ff");
-    c.restore();
-    c.save();
-    c.scale(sign, 1);
-    c.translate(5, 0);
-    c.rotate(0.32 + sign * s.vx * 0.012);
-    block(0, -3, 25, 6, black);
-    block(0, -2, 26, 4, skin);
-    block(1, -2, 16, 1, "#ffe1a4");
-    block(2, -2, 4, 4, "#106051");
-    block(4, -1, 4, 2, "#ed3f49");
-    block(9, 0, 3, 2, "#291638");
-    block(17, -3, 4, 6, black);
-    block(18, -2, 1, 1, "white");
-    block(24, 0, 4, 2, skin);
-    c.restore();
+  c.translate(480, horizon);
+  c.rotate(bank(s));
+  c.translate((gate.x - s.x) * k, (s.y - gate.y) * k);
+  c.shadowBlur = 18;
+  c.shadowColor = "#ffb000";
+  c.transform(1, -0.09, -0.22, 1, 0, 0);
+  c.fillStyle = "#a95800";
+  c.fillRect(-k, -k, 2*k, 2.24*k);
+  c.fillStyle = "#ffcd22";
+  c.fillRect(-k, -k, 2 * k, 2 * k);
+  c.strokeStyle = "#fffac0";
+  c.lineWidth = k * 0.12;
+  c.strokeRect(-k, -k, 2 * k, 2 * k);
+  text(c, 0, k * 0.24, gate.token, k * 0.8, "#38173b");
+  c.restore();
+}
+
+const flyer = new Image();
+flyer.src = "flying-tom.png";
+
+function drawJet(c: Brush, x: number, strength: number, seconds: number) {
+  c.save();
+  c.translate(x, 217);
+  c.rotate(-Math.sign(x) * 0.21);
+  c.globalCompositeOperation = "lighter";
+  c.shadowColor = pink;
+  c.shadowBlur = 18;
+  const length = 90 + strength * 85;
+  const flame = c.createLinearGradient(0, 0, 0, length);
+  flame.addColorStop(0, "#fff5ff");
+  flame.addColorStop(0.2, "#ff39ed");
+  flame.addColorStop(1, "#ff00ca00");
+  c.fillStyle = flame;
+  for (let i = -5; i <= 5; i++) {
+    const flicker = Math.sin(seconds * 26 + i * 13);
+    c.fillRect(i * 3, Math.abs(i), 3, length * (1 - Math.abs(i) / 7 + flicker * 0.1));
   }
-  block(-8, -3, 16, 14, black);
-  block(-6, 4, 12, 3, violet);
-  for (let x = -6; x <= 6; x += 3) block(x, 9, 2, 1, "#eee8ff");
-  block(-6, -10, 12, 11, black);
-  block(-4, -11, 8, 2, violet);
-  for (let i = 0; i < 15; i++) {
-    const wave = Math.round(Math.sin(i / 3 + t * 6) * 1.4);
-    block(-5 - i, -8 + wave, 4, Math.ceil((16 - i) * 0.64), black);
-    block(-5 - i, -7 + wave, 3, 1, violet);
-    block(-4 - i, -5 + wave, 3, 1, lime);
+  c.restore();
+}
+
+function pilot(c: Brush, s: Flight, seconds: number) {
+  if (!flyer.naturalWidth) return;
+  c.save();
+  const progress = reduced ? 0 : Math.min(1, s.departure / 0.84);
+  const distance = 8 + 540 * progress ** 3;
+  const perspective = 8 / distance;
+  const arc = Math.sin(progress * Math.PI);
+  c.translate(480 + 88 * arc, horizon + (50 + Math.sin(seconds * 3) * 3) * perspective - 65 * arc);
+  c.scale(perspective, perspective);
+  c.globalAlpha = Math.min(1, (1 - progress) * 6);
+  if (!reduced) {
+    c.rotate(s.vx * 0.024 * perspective + arc * 0.48);
+    const scale = 1 - s.thrust * 0.08;
+    c.scale(scale, scale);
   }
+  // Keep the two nozzles anchored to the soles as the pilot banks.
+  c.drawImage(flyer, -192, 0, 384, 256);
+  const power = s.thrust + arc * 5;
+  drawJet(c, -60, power, seconds);
+  drawJet(c, 43, power, seconds);
   c.restore();
 }
 
@@ -282,36 +297,77 @@ export function drawFlight(
   gpu: boolean,
   seconds: number,
 ) {
+  city.save();
+  city.translate(480, horizon);
+  city.rotate(bank(s));
+  city.translate(-480, -horizon);
   drawCity(city, s);
+  drawTerminals(city, s, reduced ? 0 : seconds);
   drawGates(city, s, gpu);
+  city.restore();
   hud.clearRect(0, 0, 960, 540);
+  drawToken(hud, s);
   pilot(hud, s, reduced ? 0 : seconds);
   hud.fillStyle = "#05001c22";
   for (let y = 0; y < 540; y += 3) hud.fillRect(0, y, 960, 1);
-  hud.fillStyle = "#080720db";
+  hud.fillStyle = "#05031a99";
   hud.fillRect(0, 0, 960, 43);
   text(hud, 37, 31, "02", 29, "#fff5ce");
   text(hud, 208, 30, "ENTER THE MACHINE", 24, lime);
   text(hud, 866, 30, "</> " + s.code + " / 6", 23, lime);
   hud.fillStyle = lime;
   hud.fillRect(17, 40, Math.min(926, (926 * s.z) / 374), 3);
+  hud.save();
+  hud.transform(1,0,-0.32,1,163,0);
   text(hud, 54, 516, "BOOST", 19, "white");
   for (let i = 0; i < 10; i++) {
     hud.fillStyle = i < s.boost * 10 ? cyan : "#393057";
     hud.fillRect(96 + i * 17, 502, 14, 14);
   }
-  if (s.flash > 0)
+  hud.restore();
+  if (s.flash > 0 && !s.done)
     text(hud, 480, 112, s.message, 26, s.message === "MISS" ? pink : lime);
-  if (!s.started || s.done) {
-    hud.fillStyle = "#05041cec";
-    hud.fillRect(193, 115, 574, 76);
-    const title = s.done
-      ? "FLIGHT COMPLETE   " + s.hits + "/12 RINGS   " + s.code + "/6 CODE"
-      : "FLY THROUGH THE RINGS";
-    const hint = s.done
-      ? "R  REPLAY      ESC  TITLE"
-      : "ENTER  LAUNCH     WASD  STEER     SPACE  BOOST";
-    text(hud, 480, 148, title, 22, lime);
-    text(hud, 480, 175, hint, 16, "white");
+  if (!s.started && !s.done) {
+    hud.fillStyle = "#060320df";
+    hud.fillRect(628, 488, 320, 38);
+    text(hud, 788, 513, "ENTER  ▸  LAUNCH FLIGHT", 19, lime);
+  }
+  if (s.done) {
+    text(hud, 480, 81, s.hits + "/12 RINGS   " + s.code + "/6 CODE", 19, "white");
+    const fade = reduced ? s.departure : Math.max(0, (s.departure - 0.72) / 0.28);
+    hud.fillStyle = "rgba(255,235,210," + fade + ")";
+    hud.fillRect(0, 0, 960, 540);
+  }
+}
+
+// Side panels recede with the skyline while the glyphs move independently.
+function drawTerminals(c: Brush, s: Flight, seconds: number) {
+  const glyphs = ["</>", "{ }", "01", "=>", "JS", "[]"];
+  for (let i = 0; i < 18; i++) {
+    const depth = (i * 10 + 22 - s.z + 540) % 180;
+    if (depth < 6) continue;
+    const side = i % 2 ? 1 : -1;
+    const scale = lens(s) / depth;
+    const x = 480 + (side * 15 - s.x) * scale;
+    const y = horizon + (s.y - 5 - i % 4) * scale;
+    if (x < -120 || x > 1080) continue;
+    c.save();
+    c.translate(x, y);
+    c.transform(scale / 15, -side * scale / 55, 0, scale / 15, 0, 0);
+    c.globalAlpha = Math.min(0.94, 32 / depth);
+    c.fillStyle = "#01152be6";
+    c.fillRect(-50, -66, 100, 132);
+    c.strokeStyle = cyan;
+    c.strokeRect(-50, -66, 100, 132);
+    c.fillStyle = cyan;
+    c.fillRect(-50, -59, 100, 2);
+    for (let row = 0; row < 12; row++) {
+      const line = (row + Math.floor(seconds * 5) + i) % 13;
+      text(c, -39, row * 9 - 44, line.toString(16), 8, lime);
+      text(c, 39, row * 9 - 44, String(line % 2), 8, cyan);
+    }
+    text(c, 0, 5, glyphs[i % 6], 28, side > 0 ? pink : lime);
+    text(c, 0, 32, "SYS_" + (10 + i), 10, cyan);
+    c.restore();
   }
 }

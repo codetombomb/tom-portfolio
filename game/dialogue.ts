@@ -11,8 +11,9 @@ const advance = document.querySelector<HTMLButtonElement>("#advance")!;
 const dismiss = document.querySelector<HTMLButtonElement>("#dismiss")!;
 const bonus = document.querySelector<HTMLButtonElement>("#bonus")!;
 
-function openMemory(scene: Phaser.Scene, memory: Memory, onFinish?: () => void) {
+export function openMemory(scene: Phaser.Scene, memory: Memory, onFinish?: () => void) {
   let completed = false;
+  dialog.classList.toggle("career", scene.scene.key === "Career");
   scene.scene.pause();
   let page = 0;
   let timer: number | undefined;

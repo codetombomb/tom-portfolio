@@ -1,3 +1,4 @@
+import { Career } from "./career";
 import Phaser from "phaser";
 import { Garage } from "./garage";
 import { LEVEL_HEIGHT } from "./layout";
@@ -21,7 +22,7 @@ function startGame() {
     height: LEVEL_HEIGHT,
     pixelArt: true,
     physics: { default: "arcade", arcade: { gravity: { x: 0, y: 1500 } } },
-    scene: Garage,
+    scene: [Garage, Career],
   });
 }
 

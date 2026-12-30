@@ -20,6 +20,9 @@ export class Garage extends Phaser.Scene {
   private totalGears = 0;
 
   preload() {
+    this.load.image("career", "career.png");
+    this.load.image("business", "business-tom.png");
+    this.load.image("business-poses", "business-run.png");
     this.load.image("shop", "shop.png");
     this.load.image("garage", "garage.png");
     this.load.image("run", "run.png");
