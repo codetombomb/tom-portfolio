@@ -75,6 +75,22 @@
       >GitHub ↗</a
     >
   </dialog>
+  <link rel="stylesheet" href="./dialogue.css" />
+  <dialog id="memory" aria-labelledby="memory-title">
+    <div class="speaker">
+      <div class="portrait"></div>
+      <div>
+        <small id="setting"></small>
+        <h2 id="memory-title"></h2>
+      </div>
+    </div>
+    <p id="narration"></p>
+    <nav>
+      <button id="dismiss">Esc · Close</button>
+      <span id="page-count"></span>
+      <button id="advance" autofocus></button>
+    </nav>
+  </dialog>
   <main hidden>
     <header>
       <strong>TOM TOBAR <b>//</b> GARAGE SHIFT</strong
@@ -82,9 +98,8 @@
     </header>
     <div id="game"></div>
     <footer>
-      <span
-        >← → / A D &nbsp; MOVE　 SPACE / W &nbsp; JUMP　 R RESET · ESC
-        MENU</span
+      <span>← → / A D MOVE　 SPACE / W JUMP　 E READ　 R RESET · ESC MENU</span
+      ><button hidden id="bonus">B · Starting Over</button
       ><b id="score">GEARS 0 / 5</b>
     </footer>
   </main>

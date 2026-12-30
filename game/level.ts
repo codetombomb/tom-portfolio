@@ -25,6 +25,7 @@ export function buildLevel(scene: Phaser.Scene) {
   const ground = scene.add
     .rectangle(0, FLOOR_Y, LEVEL_WIDTH, 22, 0x100c1c)
     .setOrigin(0);
+  ground.setVisible(false);
   floors.add(ground);
 
   for (const platform of platforms) {
