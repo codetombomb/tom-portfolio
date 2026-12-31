@@ -9,14 +9,25 @@ const COYOTE_TIME_MS = 100;
 const JUMP_BUFFER_MS = 120;
 const SPAWN = { x: 96, y: 424 };
 
+export const TOM_HEIGHT = 144;
+const BODY_SCALE = 0.22;
+// The 512px garage frames have transparent space above and below Tom.
+const GARAGE_SCALE = TOM_HEIGHT / 481;
+
 export function createPlayer(scene: Phaser.Scene) {
   const player = scene.physics.add.sprite(SPAWN.x, SPAWN.y, "hero", 1);
-  player.setScale(0.22);
+  const scale = GARAGE_SCALE;
+  player.setScale(scale);
+  // Keep the original foot position relative to the camera and spawn point.
+  const feetBelowCenter = (492 - 256) * BODY_SCALE;
+  player.setDisplayOrigin(256, 492 - feetBelowCenter / scale);
   player.setCollideWorldBounds(true);
 
   // Ignore the transparent padding and trailing hair when landing on platforms.
-  player.setBodySize(188, 455);
-  player.setOffset(162, 37);
+  const width = 188 * BODY_SCALE / scale;
+  const height = 455 * BODY_SCALE / scale;
+  player.setBodySize(width, height);
+  player.setOffset(256 - width / 2, 492 - height);
 
   const body = player.body as Phaser.Physics.Arcade.Body;
   body.setMaxVelocityX(MAX_RUN_SPEED);
