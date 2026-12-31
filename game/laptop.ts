@@ -64,7 +64,7 @@ function glitchScreen(scene: Phaser.Scene) {
   scene.time.delayedCall(440, () => showCyberspace(scene));
 }
 
-function showCyberspace(scene: Phaser.Scene) {
+export function showCyberspace(scene: Phaser.Scene) {
   scene.scene.pause();
   const stop = startFlight(() => scene.scene.start("Career"));
   scene.events.once("shutdown", stop);

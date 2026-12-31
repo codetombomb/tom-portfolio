@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en">
+  <base href="%BASE_URL%" />
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
@@ -50,9 +51,19 @@
     <div class="subtitle">From Wrenches to Websites</div>
     <button id="start" aria-label="Press Start"></button>
     <button id="resume" aria-label="View résumé"></button>
+    <button id="select-level" aria-haspopup="dialog">Level Select</button>
   </section>
+  <dialog id="levels" aria-labelledby="levels-title">
+    <form method="dialog"><button>← Back</button></form>
+    <h1 id="levels-title">Level Select</h1>
+    <button data-chapter="Garage" autofocus><b>01</b> The Garage</button>
+    <button data-chapter="Flight"><b>02</b> Enter the Machine</button>
+    <button data-chapter="Career"><b>03</b> Teaching &amp; Finalsite</button>
+    <button data-chapter="Rooftop"><b>04</b> The Rooftop</button>
+  </dialog>
   <dialog aria-labelledby="name">
     <form method="dialog"><button>← Back</button></form>
+    <article id="resume-content">
     <h1 id="name">Tom Tobar</h1>
     <p>JavaScript · React · Ruby on Rails · Python · SQL</p>
     <h2>Finalsite · 2024–present</h2>
@@ -74,6 +85,53 @@
     <a href="https://github.com/codetombomb" target="_blank" rel="noopener"
       >GitHub ↗</a
     >
+    <a href="mailto:devtomtobar@gmail.com">devtomtobar@gmail.com</a>
+    <a href="https://www.linkedin.com/in/tomtobar/" target="_blank" rel="noopener">LinkedIn ↗</a>
+    </article>
+    <a id="download" download="Tom-Tobar-Resume.html">Download résumé (HTML) ↓</a>
+  </dialog>
+  <dialog id="projects" aria-labelledby="projects-title">
+    <form method="dialog"><button>← Back</button></form>
+    <h1 id="projects-title">Projects</h1>
+    <h2>Garage Shift</h2>
+    <p>You’re playing it. I used Phaser for the 2D chapters and Three.js with WebGPU and TSL for the flight through cyberspace.</p>
+    <a href="https://github.com/codetombomb/tom-portfolio" target="_blank" rel="noopener">Portfolio repository ↗</a>
+    <h2>Grapefruit</h2>
+    <p>A Chrome extension that pulls the page ID from a live school website so support agents can find it in the CMS.</p>
+    <a href="https://github.com/codetombomb/grapefruit" target="_blank" rel="noopener">Grapefruit repository ↗</a>
+    <h2>Agent Assist</h2>
+    <p>A hackathon prototype that matches questions from support tickets to Enrollment articles using OpenAI embeddings.</p>
+    <a href="https://github.com/tomtobar/agent-assist-api" target="_blank" rel="noopener">Agent Assist repository ↗</a>
+  </dialog>
+  <dialog id="skills" aria-labelledby="skills-title">
+    <form method="dialog"><button>← Back</button></form>
+    <h1 id="skills-title">Skills</h1>
+    <h2>Interfaces and games</h2>
+    <p>JavaScript, TypeScript, React, Next.js, Phaser, Three.js</p>
+    <h2>APIs and data</h2>
+    <p>Ruby on Rails, Python, Flask, Node.js, REST, PostgreSQL, SQLite</p>
+    <h2>Debugging and teaching</h2>
+    <p>Reproducing issues, testing APIs with Postman, reviewing code and helping students build full-stack applications.</p>
+  </dialog>
+  <dialog id="experience" aria-labelledby="experience-title">
+    <form method="dialog"><button>← Back</button></form>
+    <h1 id="experience-title">Experience</h1>
+    <h2>2009–2019 · Motorcycle service</h2>
+    <p>I diagnosed problems in the shop and explained repairs at the service counter.</p>
+    <h2>2019–2020 · Flatiron School</h2>
+    <p>I traded my toolbox for a laptop and completed the software engineering immersive.</p>
+    <h2>2020–2023 · Teaching</h2>
+    <p>I returned to Flatiron as a technical coach and became a software engineering instructor.</p>
+    <h2>2024–present · Finalsite</h2>
+    <p>I started in CMS support, moved into Enrollment and made my first contribution to the Enrollment codebase.</p>
+  </dialog>
+  <dialog id="contact" aria-labelledby="contact-title">
+    <form method="dialog"><button>← Back</button></form>
+    <h1 id="contact-title">What’s next?</h1>
+    <p>I’m looking for software engineering work where I can use what I’ve learned from teaching and supporting the people who use the software.</p>
+    <a href="mailto:devtomtobar@gmail.com">devtomtobar@gmail.com</a><br />
+    <a href="https://www.linkedin.com/in/tomtobar/" target="_blank" rel="noopener">LinkedIn ↗</a>
+    <a href="https://github.com/codetombomb" target="_blank" rel="noopener">GitHub ↗</a>
   </dialog>
   <link rel="stylesheet" href="./dialogue.css" />
   <dialog id="memory" aria-labelledby="memory-title">

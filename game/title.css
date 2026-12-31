@@ -15,9 +15,9 @@
 #title button{position:absolute;left:7%;width:30%;height:8%;border:none;background:transparent;cursor:pointer}
 #start{top:65.8%}
 #resume{top:73.8%}
-#start:before{content:"";position:absolute;inset:10% 87% 8% 0;background:#100619}
+#start:before{content:"";position:absolute;inset:10% 87% 8% 2px;background:#100619}
 #title button:focus{outline:none}
-#title button:focus-visible{outline:2px dashed #c0ff62}
+#title button:focus-visible{outline:2px dashed #c0ff62;outline-offset:-2px;z-index:1}
 #title button.selected:after{content:"";position:absolute;left:4%;top:20%;height:60%;width:7%;background:#bcff00;clip-path:polygon(0 0,100% 50%,0 100%);animation:pulse .7s steps(2) infinite alternate}
 @keyframes pulse{to{transform:translateX(15%);opacity:.55}}
 dialog{width:min(92vw,560px);padding:2em;background:#190e25;color:#fff2d1;border:3px solid #99588c;line-height:1.55}
@@ -25,3 +25,34 @@ dialog::backdrop{background:#10061fd9}
 dialog button,dialog a{color:#bcff66;background:none;border:0;font:inherit;cursor:pointer}
 form{float:right}h2{font-size:1.1em;color:#ffac89}
 @media(prefers-reduced-motion:reduce){#title button.selected:after{animation:none}}
+dialog { max-height: 88dvh; overflow: auto }
+dialog h1 { font-size: 1.6em; margin-top: 0 }
+dialog a { display: inline-block; padding: 4px 0; margin-right: 14px }
+dialog a:hover, dialog button:hover { color: white }
+
+#title #select-level {
+  top: 81.8%;
+  padding: 0 0 0 2%;
+  background: #100619;
+  color: #bcff66;
+  font: 900 min(2.2vw, 3.9dvh, 37px)/1 "Courier New", monospace;
+  letter-spacing: .17em;
+  text-transform: uppercase;
+}
+#levels [data-chapter] {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 1em;
+  padding: 1em;
+  margin-top: .6em;
+  background: #100619;
+  border: 2px solid #573463;
+  color: #fff5de;
+  text-align: left;
+}
+#levels [data-chapter]:is(:hover, :focus) {
+  background: #351944;
+  border-color: #bcff66;
+  outline: none;
+}
