@@ -19,25 +19,8 @@ export class Garage extends Phaser.Scene {
   private jump = createJumpState();
   private totalGears = 0;
 
-  preload() {
-    this.load.image("career", "career.png");
-    this.load.image("business", "business-tom.png");
-    this.load.image("business-poses", "business-run.png");
-    this.load.image("shop", "shop.png");
-    this.load.image("garage", "garage.png");
-    this.load.image("run", "run.png");
-    this.load.spritesheet("jump", "jump.png", {
-      frameWidth: 512,
-      frameHeight: 512,
-    });
-    this.load.spritesheet("idle", "idle.png", {
-      frameWidth: 512,
-      frameHeight: 512,
-    });
-    this.load.spritesheet("hero", "tom.png", {
-      frameWidth: 512,
-      frameHeight: 512,
-    });
+  constructor() {
+    super("Garage");
   }
 
   create() {

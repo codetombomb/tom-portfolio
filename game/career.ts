@@ -1,7 +1,9 @@
+import { addElevator } from "./elevator";
+import { animateBusinessTom, createBusinessTom, standStill } from "./businessTom";
 import { animateOffice, createCareerRoute } from "./careerRoute";
 import Phaser from "phaser";
 import { openMemory } from "./dialogue";
-import { TOM_HEIGHT, bindControls, createJumpState, createPlayer, handleJump, movePlayer } from "./player";
+import { bindControls, createJumpState, createPlayer, handleJump, movePlayer } from "./player";
 import { careerStories } from "./story";
 import { FLOOR_Y, LEVEL_HEIGHT } from "./layout";
 
@@ -9,24 +11,8 @@ const WIDTH = 2020;
 const OFFICE_START = WIDTH / 2;
 const READ_RANGE = 122;
 
-const IDLE_SCALE = TOM_HEIGHT / 1512;
-const RUN_SCALE = TOM_HEIGHT / 678;
-
-function registerBusinessTom(scene: Phaser.Scene) {
-  const sheet = scene.textures.get("business-poses");
-  if (sheet.has("stride")) return;
-  // Center each pose at the hips and end each frame at the boot soles.
-  sheet.add("stride", 0, 40, 0, 700, 688);
-  sheet.add("pass", 0, 720, 7, 700, 688);
-  sheet.add("reach", 0, 1455, 6, 700, 688);
-  scene.anims.create({
-    key: "business-run",
-    frames: ["stride", "pass", "reach", "pass"].map(frame => ({ key: "business-poses", frame })),
-    frameRate: 10, repeat: -1,
-  });
-}
-
 export class Career extends Phaser.Scene {
+  private leaving = false;
   private player!: Phaser.Physics.Arcade.Sprite;
   private suit!: Phaser.GameObjects.Sprite;
   private keys!: ReturnType<typeof bindControls>;
@@ -47,11 +33,11 @@ export class Career extends Phaser.Scene {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!reduced) camera.fadeIn(650, 255, 235, 210);
 
-    registerBusinessTom(this);
+    this.leaving = false;
     // Keep the garage physics independent of the new sprite's changing frame widths.
     this.player = createPlayer(this).setVisible(false);
     if (!reduced) this.player.setY(140);
-    this.suit = this.add.sprite(96, FLOOR_Y, "business").setOrigin(0.5, 1).setScale(IDLE_SCALE);
+    this.suit = createBusinessTom(this);
     const floor = this.add.rectangle(WIDTH / 2, FLOOR_Y + 10, WIDTH, 20).setVisible(false);
     this.physics.add.existing(floor, true);
     this.physics.add.collider(this.player, floor);
@@ -67,7 +53,24 @@ export class Career extends Phaser.Scene {
     this.events.once("shutdown", () => { header.textContent = previous; });
     this.events.once("destroy", () => { header.textContent = previous; });
     const updateRoute = createCareerRoute(this, this.player);
-    this.suit.setDepth(2);
+    const liftX = WIDTH - 66;
+    const ride = addElevator(this, liftX);
+    const enter = this.input.keyboard!.addKey("ENTER");
+    const prompt = this.add.text(liftX - 28, FLOOR_Y - 240, "Rooftop ↑", {
+      fontFamily: "monospace", fontStyle: "bold", fontSize: "16px",
+      color: "#bcff66", backgroundColor: "#150e28", padding: { x: 8, y: 6 },
+    }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+    const nearLift = () => this.player.x >= liftX - 85 && this.player.body!.blocked.down;
+    const board = () => {
+      if (!nearLift() || this.leaving) return;
+      this.leaving = true;
+      this.input.enabled = false;
+      this.physics.pause();
+      standStill(this.suit);
+      prompt.destroy();
+      this.tweens.add({ targets: this.suit, x: liftX, duration: 180, onComplete: ride });
+    };
+    prompt.on("pointerdown", board);
     const read = this.input.keyboard!.addKey("E");
     const stops = careerStories.map(story => {
       const label = this.add.text(story.x, FLOOR_Y + 26, story.title, {
@@ -79,6 +82,8 @@ export class Career extends Phaser.Scene {
     });
     return () => {
       const x = this.player.x;
+      prompt.setText(nearLift() ? "[Enter] Rooftop" : "Rooftop ↑");
+      if (Phaser.Input.Keyboard.JustDown(enter) && nearLift()) return board();
       const title = x < OFFICE_START ? "03   FLATIRON SCHOOL · TEACHING" : "03   FINALSITE · SUPPORT";
       if (header.textContent !== title) header.textContent = title;
       const pressed = Phaser.Input.Keyboard.JustDown(read);
@@ -95,21 +100,14 @@ export class Career extends Phaser.Scene {
   }
 
   update(time: number) {
+    if (this.leaving) return;
     if (Phaser.Input.Keyboard.JustDown(this.keys.R)) {
       this.scene.restart();
       return;
     }
     movePlayer(this.player, this.keys);
     handleJump(this.player, this.keys, this.jump, time);
-    const body = this.player.body!;
-    this.suit.setPosition(body.center.x, body.bottom).setFlipX(this.player.flipX);
-    if (!body.blocked.down || body.velocity.y < 0) {
-      this.suit.stop().setTexture("business-poses", "pass").setScale(RUN_SCALE);
-    } else if (Math.abs(body.velocity.x) > 1) {
-      this.suit.setScale(RUN_SCALE).play("business-run", true);
-    } else {
-      this.suit.stop().setTexture("business").setScale(IDLE_SCALE);
-    }
+    animateBusinessTom(this.player, this.suit);
     this.updateMemories();
   }
 }
