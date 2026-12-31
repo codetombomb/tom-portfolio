@@ -1,3 +1,4 @@
+import { actionHint, clearTouch, takeReset, takeAction } from "./touch";
 import Phaser from "phaser";
 import { createBusinessTom, animateBusinessTom } from "./businessTom";
 import { addElevator } from "./elevator";
@@ -50,7 +51,7 @@ function terminal(scene: Phaser.Scene, index: number, reduced: boolean) {
   caption.setInteractive({ useHandCursor: true }).on("pointerdown", open);
   return (playerX: number, pressed: boolean) => {
     const near = Math.abs(playerX - x) <= 145;
-    const label = near ? "[E] " + station.name : station.name;
+    const label = near ? actionHint() + station.name : station.name;
     if (caption.text !== label) {
       panel.setStrokeStyle(near ? 4 : 2, near ? 0xbcff66 : station.color);
       caption.setText(label).setColor(near ? "#bcff66" : "#fff4db");
@@ -70,6 +71,7 @@ export class Rooftop extends Phaser.Scene {
   constructor() { super("Rooftop"); }
 
   create() {
+    clearTouch();
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const header = document.querySelector("header span")!;
     const score = document.querySelector("#score")!;
@@ -108,14 +110,14 @@ export class Rooftop extends Phaser.Scene {
   }
 
   update(time: number) {
-    if (Phaser.Input.Keyboard.JustDown(this.keys.R)) {
+    if (takeReset() || Phaser.Input.Keyboard.JustDown(this.keys.R)) {
       this.scene.restart();
       return;
     }
     movePlayer(this.player, this.keys);
     handleJump(this.player, this.keys, this.jump, time);
     animateBusinessTom(this.player, this.suit);
-    const pressed = Phaser.Input.Keyboard.JustDown(this.read);
+    const pressed = Phaser.Input.Keyboard.JustDown(this.read) || takeAction();
     for (const update of this.terminals) update(this.player.x, pressed);
   }
 }

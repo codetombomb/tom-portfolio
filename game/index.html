@@ -149,6 +149,8 @@
       <button id="advance" autofocus></button>
     </nav>
   </dialog>
+  <link rel="stylesheet" href="./touch.css" />
+  <aside id="rotate">↻ Rotate your phone to play</aside>
   <main hidden>
     <header>
       <strong>TOM TOBAR <b>//</b> GARAGE SHIFT</strong
@@ -160,6 +162,14 @@
       ><button hidden id="bonus">B · Starting Over</button
       ><b id="score">GEARS 0 / 5</b>
     </footer>
+    <div id="controller" aria-label="Game controls">
+      <div id="pad" aria-label="Move"><i></i></div>
+      <div class="system"><button id="reset">Reset</button><button id="menu">Menu</button></div>
+      <div class="face">
+        <button id="action" aria-label="Interact">B</button>
+        <button id="jump" aria-label="Jump">A</button>
+      </div>
+    </div>
   </main>
   <script type="module" src="./main.ts"></script>
 </html>

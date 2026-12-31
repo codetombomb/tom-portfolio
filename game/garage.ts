@@ -1,3 +1,4 @@
+import { clearTouch, takeReset } from "./touch";
 import { createLaptop } from "./laptop";
 import Phaser from "phaser";
 import { createStoryInteractions } from "./dialogue";
@@ -24,6 +25,7 @@ export class Garage extends Phaser.Scene {
   }
 
   create() {
+    clearTouch();
     this.physics.world.setBounds(0, 0, LEVEL_WIDTH, LEVEL_HEIGHT);
     const { floors, gears } = buildLevel(this);
     registerIdleAnimation(this);
@@ -67,7 +69,7 @@ export class Garage extends Phaser.Scene {
   }
 
   update(timeMs: number) {
-    if (Phaser.Input.Keyboard.JustDown(this.keys.R)) {
+    if (takeReset() || Phaser.Input.Keyboard.JustDown(this.keys.R)) {
       this.scene.restart();
       return;
     }

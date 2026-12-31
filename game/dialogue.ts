@@ -1,3 +1,4 @@
+import { actionHint, touchMode, takeAction } from "./touch";
 import { TOM_HEIGHT } from "./player";
 import type Phaser from "phaser";
 import { bonusMemory, garageStories, type Memory } from "./story";
@@ -13,6 +14,8 @@ const dismiss = document.querySelector<HTMLButtonElement>("#dismiss")!;
 const bonus = document.querySelector<HTMLButtonElement>("#bonus")!;
 
 export function openMemory(scene: Phaser.Scene, memory: Memory, onFinish?: () => void) {
+  const shortcut = touchMode() ? "" : "E · ";
+  dismiss.textContent = touchMode() ? "Close" : "Esc · Close";
   let completed = false;
   dialog.classList.toggle("career", scene.scene.key === "Career");
   scene.scene.pause();
@@ -25,9 +28,9 @@ export function openMemory(scene: Phaser.Scene, memory: Memory, onFinish?: () =>
     window.clearInterval(timer);
     timer = undefined;
     narration.textContent = memory.pages[page];
-    advance.textContent = "E · Continue ▶";
+    advance.textContent = shortcut + "Continue ▶";
     if (page === memory.pages.length - 1) {
-      advance.textContent = onFinish ? "E · Enter cyberspace" : "E · Done";
+      advance.textContent = shortcut + (onFinish ? "Enter cyberspace" : "Done");
     }
   }
 
@@ -40,7 +43,7 @@ export function openMemory(scene: Phaser.Scene, memory: Memory, onFinish?: () =>
     const text = memory.pages[page];
     narration.textContent = "";
     narration.setAttribute("aria-label", text);
-    advance.textContent = "E · Show all";
+    advance.textContent = shortcut + "Show all";
     let letters = 0;
     timer = window.setInterval(() => {
       letters++;
@@ -86,7 +89,7 @@ export function createStoryInteractions(scene: Phaser.Scene, enterLaptop: () => 
 
   const laptop = garageStories.find(story => story.object === "Laptop")!;
   let nearLaptop = false;
-  const enterPrompt = scene.add.text(laptop.x + 50, FLOOR_Y - 238, "[Enter] Enter cyberspace", {
+  const enterPrompt = scene.add.text(laptop.x + 50, FLOOR_Y - 238, actionHint("Enter") + "Enter cyberspace", {
     fontFamily: "monospace", fontSize: "16px", fontStyle: "bold",
     backgroundColor: "#190e25", color: "#bcff66", padding: { x: 9, y: 5 },
   }).setOrigin(0.5).setDepth(10).setVisible(false);
@@ -125,6 +128,7 @@ export function createStoryInteractions(scene: Phaser.Scene, enterLaptop: () => 
     bonus.onclick = null;
   }
   scene.events.once("shutdown", removeControls);
+  scene.events.once("destroy", removeControls);
 
   function disable() {
     removeControls();
@@ -142,7 +146,7 @@ export function createStoryInteractions(scene: Phaser.Scene, enterLaptop: () => 
       const inRange = pastLaptop || Math.abs(player.x - story.x) <= READ_DISTANCE;
       const canRead = grounded && inRange;
       if (canRead) nearby = story;
-      const label = canRead ? "[E] " + story.object : story.object;
+      const label = canRead ? actionHint() + story.object : story.object;
       if (marker.text === label) continue;
       marker.setText(label);
       marker.setY(canRead ? FLOOR_Y - TOM_HEIGHT - 32 : FLOOR_Y - 26);
@@ -151,6 +155,10 @@ export function createStoryInteractions(scene: Phaser.Scene, enterLaptop: () => 
     // The exit stays available through jumps and all the way to the right wall.
     nearLaptop = player.x >= laptop.x - LAPTOP_APPROACH_DISTANCE;
     enterPrompt.setVisible(nearLaptop);
+    if (takeAction()) {
+      if (nearLaptop) enterIfNearby();
+      else if (nearby) readStory(nearby);
+    }
   }
   return { update, disable };
 }

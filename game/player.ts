@@ -1,3 +1,4 @@
+import { touch, takeJump } from "./touch";
 import Phaser from "phaser";
 
 const MAX_RUN_SPEED = 310; // Pixels per second
@@ -46,8 +47,8 @@ type Controls = ReturnType<typeof bindControls>;
 type Player = Phaser.Physics.Arcade.Sprite;
 
 export function movePlayer(player: Player, keys: Controls) {
-  const left = keys.LEFT.isDown || keys.A.isDown;
-  const right = keys.RIGHT.isDown || keys.D.isDown;
+  const left = touch.x < 0 || keys.LEFT.isDown || keys.A.isDown;
+  const right = touch.x > 0 || keys.RIGHT.isDown || keys.D.isDown;
 
   // With neither or both directions held, let drag bring the player to a stop.
   if (left === right) {
@@ -76,8 +77,8 @@ export function handleJump(
   timeMs: number,
 ) {
   const body = player.body!;
-  const held = keys.SPACE.isDown || keys.W.isDown || keys.UP.isDown;
-  if (held && !jump.wasHeld) {
+  const held = touch.held || keys.SPACE.isDown || keys.W.isDown || keys.UP.isDown;
+  if (takeJump() || (held && !jump.wasHeld)) {
     jump.lastPressMs = timeMs;
   }
   jump.wasHeld = held;

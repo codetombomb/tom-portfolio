@@ -1,3 +1,4 @@
+import { touchMode } from "./touch";
 import { gates, type Flight } from "./flight";
 type Brush = CanvasRenderingContext2D;
 const cyan = "#26edff",
@@ -330,7 +331,7 @@ export function drawFlight(
   if (!s.started && !s.done) {
     hud.fillStyle = "#060320df";
     hud.fillRect(628, 488, 320, 38);
-    text(hud, 788, 513, "ENTER  ▸  LAUNCH FLIGHT", 19, lime);
+    text(hud, 788, 513, touchMode() ? "B  ▸  LAUNCH FLIGHT" : "ENTER  ▸  LAUNCH FLIGHT", 19, lime);
   }
   if (s.done) {
     text(hud, 480, 81, s.hits + "/12 RINGS   " + s.code + "/6 CODE", 19, "white");

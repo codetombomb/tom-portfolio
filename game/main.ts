@@ -1,3 +1,4 @@
+import { setupTouch, flightControls } from "./touch";
 import { Boot, type Chapter } from "./boot";
 import { Rooftop } from "./rooftop";
 import { Career } from "./career";
@@ -27,6 +28,7 @@ let selectedButton = startButton;
 let game: Phaser.Game | undefined;
 
 function startGame(chapter: Chapter) {
+  flightControls(false);
   title.hidden = true;
   level.hidden = false;
   game = new Phaser.Game({
@@ -41,6 +43,7 @@ function startGame(chapter: Chapter) {
 }
 
 function returnToTitle() {
+  flightControls(false);
   game?.destroy(true);
   game = undefined;
   level.hidden = true;
@@ -81,6 +84,7 @@ function handleMenuKey(event: KeyboardEvent) {
   }
 }
 
+setupTouch(returnToTitle);
 selectButton(startButton);
 for (const button of menu) {
   button.onpointerenter = () => selectButton(button);
