@@ -1,3 +1,4 @@
+import { clearTouch, flightControls, takeAction, takeReset, touch } from "./touch";
 import { drawFlight, createGPU } from "./machine";
 
 const route = [
@@ -15,20 +16,20 @@ function initialState() {
 }
 export type Flight = ReturnType<typeof initialState>;
 
-export function advance(s:Flight, keys:Set<string>, dt:number) {
+export function advance(s:Flight, keys:Set<string>, dt:number, stick = { x: 0, y: 0, held: false }) {
   if (!s.started || s.done) return;
   const axis = (a:string,b:string) => Number(keys.has(a) || keys.has(b));
-  const horizontal = axis("ArrowRight","KeyD") - axis("ArrowLeft","KeyA");
-  const vertical = axis("ArrowUp","KeyW") - axis("ArrowDown","KeyS");
+  const horizontal = stick.x || axis("ArrowRight","KeyD") - axis("ArrowLeft","KeyA");
+  const vertical = stick.y || axis("ArrowUp","KeyW") - axis("ArrowDown","KeyS");
   const response = 1-Math.exp(-10*dt);
   s.vx += (horizontal*10-s.vx)*response;
   s.vy += (vertical*10-s.vy)*response;
   s.x = Math.max(-9,Math.min(9,s.x+s.vx*dt));
   s.y = Math.max(-5,Math.min(5,s.y+s.vy*dt));
-  s.fast = keys.has("Space") && s.boost>0;
+  s.fast = (stick.held || keys.has("Space")) && s.boost>0;
   s.thrust += (Number(s.fast)-s.thrust)*(1-Math.exp(-5*dt));
   if (s.fast) s.boost = Math.max(0,s.boost-dt*0.38);
-  else if (!keys.has("Space")) s.boost = Math.min(1,s.boost+dt*0.19);
+  else if (!(stick.held || keys.has("Space"))) s.boost = Math.min(1,s.boost+dt*0.19);
   s.z += dt*(13+s.next*0.4+(s.fast ? 10 : 0));
   s.flash = Math.max(0,s.flash-dt);
   const gate = gates[s.next];
@@ -83,6 +84,7 @@ export function startFlight(onArrival: () => void) {
     else gpu = view;
   }).catch(error => console.warn("Using canvas flight renderer",error));
 
+  flightControls(true);
   let state = initialState();
   const keys = new Set<string>();
   function down(e:KeyboardEvent) {
@@ -112,7 +114,12 @@ export function startFlight(onArrival: () => void) {
         return;
       }
     } else {
-      advance(state, keys, dt);
+      if (takeReset()) {
+        clearTouch();
+        state = initialState();
+      }
+      if (takeAction() || touch.x || touch.y || touch.held) state.started = true;
+      advance(state, keys, dt, touch);
     }
     last = now;
     if (gpu) {
@@ -133,6 +140,7 @@ export function startFlight(onArrival: () => void) {
   return () => {
     if (closed) return;
     closed = true;
+    flightControls(false);
     cancelAnimationFrame(frame);
     gpu?.dispose();
     layer.remove();

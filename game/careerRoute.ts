@@ -1,3 +1,4 @@
+import { actionHint } from "./touch";
 import Phaser from "phaser";
 import { canLand } from "./level";
 import { careerBonus, officeProjects } from "./story";
@@ -115,7 +116,7 @@ export function createCareerRoute(scene: Phaser.Scene, player: Phaser.Physics.Ar
         });
       }
       if (stop.project) {
-        const caption = (onTop ? "[E] " : "") + stop.project.title;
+        const caption = (onTop ? actionHint() : "") + stop.project.title;
         if (stop.label.text !== caption) stop.label.setText(caption);
         if (read && onTop) openMemory(scene, stop.project);
       }

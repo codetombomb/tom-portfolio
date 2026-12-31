@@ -1,3 +1,4 @@
+import { actionHint, clearTouch, takeReset, takeAction } from "./touch";
 import { addElevator } from "./elevator";
 import { animateBusinessTom, createBusinessTom, standStill } from "./businessTom";
 import { animateOffice, createCareerRoute } from "./careerRoute";
@@ -24,6 +25,7 @@ export class Career extends Phaser.Scene {
   }
 
   create() {
+    clearTouch();
     this.physics.world.setBounds(0, 0, WIDTH, LEVEL_HEIGHT);
     const backdrop = this.add.image(0, 0, "career").setOrigin(0).setDisplaySize(1620, 540);
     const camera = this.cameras.main;
@@ -82,15 +84,16 @@ export class Career extends Phaser.Scene {
     });
     return () => {
       const x = this.player.x;
-      prompt.setText(nearLift() ? "[Enter] Rooftop" : "Rooftop ↑");
-      if (Phaser.Input.Keyboard.JustDown(enter) && nearLift()) return board();
+      prompt.setText(nearLift() ? actionHint("Enter") + "Rooftop" : "Rooftop ↑");
+      const interact = takeAction();
+      if ((Phaser.Input.Keyboard.JustDown(enter) || interact) && nearLift()) return board();
       const title = x < OFFICE_START ? "03   FLATIRON SCHOOL · TEACHING" : "03   FINALSITE · SUPPORT";
       if (header.textContent !== title) header.textContent = title;
-      const pressed = Phaser.Input.Keyboard.JustDown(read);
+      const pressed = Phaser.Input.Keyboard.JustDown(read) || interact;
       updateRoute(pressed);
       for (const { story, label } of stops) {
         const near = Math.abs(x - story.x) <= READ_RANGE && this.player.body!.bottom >= FLOOR_Y - 2;
-        const caption = near ? "[E] " + story.title : story.title;
+        const caption = near ? actionHint() + story.title : story.title;
         if (label.text !== caption) {
           label.setText(caption).setColor(near ? "#bcff66" : "#ffdbac");
         }
@@ -101,7 +104,7 @@ export class Career extends Phaser.Scene {
 
   update(time: number) {
     if (this.leaving) return;
-    if (Phaser.Input.Keyboard.JustDown(this.keys.R)) {
+    if (takeReset() || Phaser.Input.Keyboard.JustDown(this.keys.R)) {
       this.scene.restart();
       return;
     }
