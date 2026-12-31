@@ -96,3 +96,39 @@ export const careerStories = [
     ],
   },
 ];
+
+export const officeProjects: Memory[] = [
+  {
+    title: "Grapefruit",
+    setting: "Finalsite · Chrome extension",
+    pages: [
+      "A school would send us a link to a page. To find it in the CMS, we needed its page ID. The URL didn’t give us that.",
+      "I built a Chrome extension that reads the ID from the live page and puts it right in front of the support agent.",
+    ],
+  },
+  {
+    title: "Agent Assist",
+    setting: "Finalsite · Hackathon prototype",
+    pages: [
+      "What if you could find a help article using the words a parent or school actually used in a ticket?",
+      "For a hackathon, I used OpenAI embeddings to turn Enrollment articles and questions into vectors. The prototype compared them and returned related articles.",
+    ],
+  },
+  {
+    title: "EMS signatures",
+    setting: "Finalsite · Enrollment development",
+    pages: [
+      "Impersonation lets a support agent see a form the way a family sees it. A signature field needs different rules from the rest of the form.",
+      "I made signature fields read-only during impersonation so the person troubleshooting the form couldn’t sign for someone else.",
+    ],
+  },
+];
+
+export const careerBonus: Memory = {
+  title: "Under the hood",
+  setting: "Bonus memory · All six collected",
+  pages: [
+    "In the shop, someone might tell me their bike made a funny noise. I’d ask when it happened. Cold start? Under load? Every time?",
+    "Now someone tells me a form isn’t working. Which account? Which step? Can we make it happen again? Turns out I still ask a lot of the same questions.",
+  ],
+};

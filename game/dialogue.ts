@@ -1,3 +1,4 @@
+import { TOM_HEIGHT } from "./player";
 import type Phaser from "phaser";
 import { bonusMemory, garageStories, type Memory } from "./story";
 import { FLOOR_Y } from "./layout";
@@ -144,7 +145,7 @@ export function createStoryInteractions(scene: Phaser.Scene, enterLaptop: () => 
       const label = canRead ? "[E] " + story.object : story.object;
       if (marker.text === label) continue;
       marker.setText(label);
-      marker.setY(canRead ? FLOOR_Y - 140 : FLOOR_Y - 26);
+      marker.setY(canRead ? FLOOR_Y - TOM_HEIGHT - 32 : FLOOR_Y - 26);
       marker.setColor(canRead ? "#bcff66" : "#ffbd84");
     }
     // The exit stays available through jumps and all the way to the right wall.
